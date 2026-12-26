@@ -1,6 +1,8 @@
 # mac-setup
 
-A single-script terminal setup for a new Mac. Run it once and get the exact same shell environment — prompt, tools, aliases, plugins, and all.
+**Reproducible macOS setup** using `setup.sh` + `Brewfile`. Installs a modern terminal environment, AI/ML tools, multiple editors, and power-user utilities.
+
+Run once on a new machine to get consistent setup across devices.
 
 ## What it installs
 
@@ -20,49 +22,59 @@ A single-script terminal setup for a new Mac. Run it once and get the exact same
 | `zsh-syntax-highlighting` | Syntax colouring as you type |
 | `zsh-completions` | Extra completion definitions |
 
-### CLI tools (via Homebrew)
+### CLI tools (via Homebrew + Brewfile)
 | Tool | Purpose |
 |------|---------|
-| `eza` | Better `ls` — aliased as `ls`, `ll`, `lt` |
+| `eza` | Better `ls` (aliased as `ls`/`ll`/`lt`) |
 | `bat` | Better `cat` with syntax highlighting |
 | `fd` | Better `find` |
-| `ripgrep` | Better `grep` |
+| `ripgrep` (`rg`) | Better `grep` |
 | `fzf` | Fuzzy finder |
-| `glow` | Markdown viewer in the terminal |
-| `zoxide` | Smarter `cd` that learns your dirs |
-| `atuin` | Shell history search (replaces Ctrl+R) |
-| `btop` / `htop` / `bottom` / `gtop` | System monitors |
+| `glow` | Markdown viewer in terminal |
+| `zoxide` | Smarter `cd` (`z`) |
+| `atuin` | Intelligent shell history (replaces Ctrl+R) |
+| `btop`/`htop`/`bottom`/`gtop` | Multiple system monitors |
+| `mlx` + `mlx-c` | Apple's ML framework for Apple Silicon |
 | `node` | Node.js runtime |
-| `python@3.14` | Python runtime |
+| `python@3.14` + `python@3.15` | Python runtimes |
 | `ollama` | Run LLMs locally |
-| `opencode` | AI coding agent for the terminal |
+| `opencode` | AI coding agent (this environment) |
 
-### GUI apps (via Homebrew Cask)
-- AltTab (Windows-style alt-tab switcher)
-- Cursor (AI editor — installed via cask)
-- Cursor CLI (installed via `curl https://cursor.com/install`)
-- Draw Things (local AI image generation)
-- Firefox
-- ForkLift (Finder replacement / file transfer)
-- iTerm2
-- Visual Studio Code
-- Sublime Text
-- Postman
-- TablePlus
-- JetBrains Mono Nerd Font
-- MesloLGS Nerd Font (used by iTerm2 profile + Powerlevel10k)
+**Maintenance**: Edit `Brewfile` to add/remove packages. Much easier than updating the script.
 
-### iTerm2
-- Full preferences are exported as `com.googlecode.iterm2.plist` — keep it alongside `setup.sh`
-- Includes the **Catppuccin Frappé** color theme and all profile settings
-- The script imports it automatically after installing iTerm2; restart iTerm2 after setup to apply
+### GUI apps (via Homebrew Cask in Brewfile)
+- **AltTab** — Windows-style alt-tab switcher
+- **Grok Build** (aka Cursor) — AI-first code editor
+- **Unsloth** — Desktop app for fast LLM fine-tuning
+- **Draw Things** — Local AI image generation
+- **Evernote** — Note taking
+- **Firefox**
+- **ForkLift** — Advanced file manager / FTP client
+- **iTerm2** (with full custom config + Catppuccin Frappé theme)
+- **OpenLogi** — Local-first Logitech device manager (better than Options+)
+- **Postman**
+- **Sublime Text**
+- **TablePlus** — Database GUI
+- **Visual Studio Code**
+- **WailBrew** — Beautiful GUI for managing Homebrew packages
+- **JetBrains Mono Nerd Font** + **MesloLGS NF** (for Powerlevel10k & iTerm2)
+
+**Cursor CLI** also installed via official installer.
+
+### iTerm2 + Powerlevel10k
+- Full preferences exported in `com.googlecode.iterm2.plist` (Catppuccin Frappé theme, profiles, etc.)
+- Script automatically imports the plist
+- **Powerlevel10k** with lean style + instant prompt
+- MesloLGS NF font configured
 
 ### Dotfiles written
 | File | Purpose |
 |------|---------|
-| `~/.zprofile` | Initialises Homebrew on Apple Silicon |
-| `~/.zshrc` | Main shell config — plugins, aliases, tool inits, `cursor-chats` function |
-| `~/.p10k.zsh` | Powerlevel10k prompt configuration |
+| `~/.zprofile` | Homebrew initialization for Apple Silicon |
+| `~/.zshrc` | Oh My Zsh + plugins, aliases, fzf/zoxide/atuin init, `cursor-chats` helper |
+| `~/.p10k.zsh` | Powerlevel10k configuration |
+
+**Note**: The `cursor-chats` function parses Cursor/Grok Build agent transcripts. It may need minor path updates if your AI editor uses a different data directory.
 
 ## Aliases
 
@@ -82,14 +94,20 @@ gtop → TERM=xterm gtop
 chmod +x setup.sh && ./setup.sh
 ```
 
-Open a new terminal tab after it completes. If the prompt looks off, run:
+After completion, open a **new terminal window** (or tab). 
 
-```bash
-p10k configure
-```
+If the prompt looks broken, run `p10k configure`.
+
+To add new tools in the future:
+1. Install manually with `brew install ...` or `brew install --cask ...`
+2. Add the line to `Brewfile`
+3. Commit the updated `Brewfile`
 
 ## Notes
 
-- Designed for **Apple Silicon Macs** (Homebrew at `/opt/homebrew`). Works on Intel Macs too since the script checks for an existing Homebrew install.
-- The script is **idempotent** — safe to re-run. Already-installed components are skipped.
-- No secrets or credentials are embedded. Safe to host publicly.
+- **Brewfile driven**: All packages are declared in `Brewfile`. `setup.sh` runs `brew bundle`.
+- Fully **idempotent** and safe to re-run on existing machines (brew bundle skips installed items).
+- Designed primarily for **Apple Silicon** (`/opt/homebrew`) but detects existing Homebrew.
+- Includes rich local AI/ML stack (Ollama + MLX + Unsloth) and multiple AI coding tools.
+- No secrets or credentials embedded. Safe to share publicly.
+- The `com.googlecode.iterm2.plist` should stay next to `setup.sh`.

@@ -1,7 +1,7 @@
 #!/bin/zsh
-# New Mac Terminal Setup Script
-# Run this on a fresh macOS install to replicate terminal environment.
-# Usage: chmod +x new-mac-setup.sh && ./new-mac-setup.sh
+# mac-setup — Single script + Brewfile for reproducible macOS development environment
+# Includes modern CLI tools, AI/ML stack (MLX, Unsloth, Ollama), AI editors, and power-user apps.
+# Usage: chmod +x setup.sh && ./setup.sh
 
 set -e
 
@@ -13,41 +13,56 @@ else
   echo "Homebrew already installed."
 fi
 
-echo "\n=== 2. Install CLI tools via Homebrew ===\n"
-brew install \
-  atuin \
-  bat \
-  bottom \
-  btop \
-  eza \
-  fd \
-  fzf \
-  glow \
-  gtop \
-  htop \
-  node \
-  ollama \
-  opencode \
-  python@3.14 \
-  ripgrep \
-  zoxide
+# Define early for Brewfile
+SCRIPT_DIR="${0:A:h}"
 
-echo "\n=== 3. Install GUI apps via Homebrew Cask ===\n"
-brew install --cask \
-  alt-tab \
-  cursor \
-  draw-things \
-  firefox \
-  font-jetbrains-mono-nerd-font \
-  font-meslo-lg-nerd-font \
-  forklift \
-  iterm2 \
-  postman \
-  sublime-text \
-  tableplus \
-  visual-studio-code
+echo "\n=== 2. Install packages via Brew Bundle ===\n"
+BREWFILE="$SCRIPT_DIR/Brewfile"
+if [ -f "$BREWFILE" ]; then
+  brew bundle --file="$BREWFILE" --no-lock
+  echo "  Brew bundle completed successfully (idempotent — skips installed packages)."
+else
+  echo "  Brewfile not found — falling back to inline install list."
+  brew install \
+    atuin \
+    bat \
+    bottom \
+    btop \
+    eza \
+    fd \
+    fzf \
+    glow \
+    gtop \
+    htop \
+    mlx \
+    node \
+    ollama \
+    opencode \
+    python@3.14 \
+    python@3.15 \
+    ripgrep \
+    zoxide
 
-echo "\n=== 3b. Install Cursor CLI ===\n"
+  brew install --cask \
+    alt-tab \
+    draw-things \
+    evernote \
+    firefox \
+    font-jetbrains-mono-nerd-font \
+    font-meslo-lg-nerd-font \
+    forklift \
+    grok-build-app \
+    iterm2 \
+    openlogi \
+    postman \
+    sublime-text \
+    tableplus \
+    unsloth \
+    visual-studio-code \
+    wailbrew
+fi
+
+echo "\n=== 3. Install Cursor CLI ===\n"
 if ! command -v cursor &>/dev/null; then
   curl https://cursor.com/install -fsS | bash
 else
@@ -83,7 +98,7 @@ if [ ! -d "$PLUGINS_DIR/zsh-completions" ]; then
 fi
 
 echo "\n=== 7. Import iTerm2 Preferences ===\n"
-SCRIPT_DIR="${0:A:h}"
+# SCRIPT_DIR already defined earlier
 ITERM2_PLIST="$SCRIPT_DIR/com.googlecode.iterm2.plist"
 if [ -f "$ITERM2_PLIST" ]; then
   cp "$ITERM2_PLIST" ~/Library/Preferences/com.googlecode.iterm2.plist
